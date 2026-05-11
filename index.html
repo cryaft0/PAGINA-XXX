@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álbum de Cartas MASTURBANDA</title>
+
+<link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet">
+
+<style>
+
+body{
+    font-family: 'Minecraft', sans-serif;
+
+    background-image: url("fondo.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: white;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+h1{
+    margin-top: 20px;
+    text-shadow: 3px 3px 5px black;
+}
+
+.menu{
+    margin-top: 30px;
+}
+
+button{
+    padding: 15px 25px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #4caf50;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-family: 'Minecraft', sans-serif;
+}
+
+button:hover{
+    transform: scale(1.05);
+    background: #66bb6a;
+}
+
+.seccion{
+    display: none;
+    margin-top: 30px;
+}
+
+.carta{
+    width: 220px;
+    height: 340px;
+    background: rgba(255,255,255,0.9);
+    color: black;
+    border-radius: 15px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    font-weight: bold;
+    box-shadow: 0px 0px 20px rgba(0,0,0,0.5);
+    border: 5px solid #4caf50;
+    padding: 10px;
+}
+
+.carta img{
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.coleccion{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px;
+}
+
+.miniCarta{
+    width: 140px;
+    height: 220px;
+    background: rgba(255,255,255,0.9);
+    color: black;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    border: 3px solid #4caf50;
+    padding: 10px;
+}
+
+.miniCarta img{
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+#timer{
+    margin-top: 20px;
+    font-size: 20px;
+    text-shadow: 2px 2px 5px black;
+}
+
+</style>
+</head>
+<body>
+
+<audio id="musica" loop>
+    <source src="king-nasir_2lIvqxD.mp3" type="audio/mp3">
+</audio>
+
+<h1>ÁLBUM DE CARTAS MASTURBANDA</h1>
+
+<div class="menu">
+    <button onclick="mostrar('abrir')">ABRIR CARTA</button>
+    <button onclick="mostrar('coleccion')">VER COLECCIÓN</button>
+    <button onclick="mostrar('album')">ÁLBUM</button>
+</div>
+
+<!-- ABRIR CARTA -->
+<div id="abrir" class="seccion">
+
+    <button onclick="abrirCarta()">ABRIR</button>
+
+    <div id="timer"></div>
+
+    <div id="cartaMostrada"></div>
+
+</div>
+
+<!-- COLECCION -->
+<div id="coleccion" class="seccion">
+
+    <h2>Tu colección</h2>
+
+    <div class="coleccion" id="listaCartas"></div>
+
+</div>
+
+<!-- ALBUM -->
+<div id="album" class="seccion">
+
+    <h2>Álbum completo</h2>
+
+    <p>Total de cartas desbloqueadas:</p>
+
+    <h1 id="contadorAlbum">0</h1>
+
+</div>
+
+<script>
+window.addEventListener("click", () => {
+
+    let musica = document.getElementById("musica");
+
+    musica.volume = 0.3;
+
+    musica.play();
+
+}, { once:true });
+/*
+========================================
+========================================
+
+1- Guardá las imágenes en la misma carpeta del HTML
+
+2- Cambiá:
+imagen:"NOMBRE.png"
+
+por el nombre real de tu imagen
+
+Ejemplo:
+imagen:"dragon.jpg"
+
+========================================
+*/
+
+const cartas = [
+
+    {
+        nombre:"sosa",
+        rareza:"Legendaria",
+        imagen:"ah.jpeg"
+    },
+
+    {
+        nombre:"la boda",
+        rareza:"Común",
+        imagen:"sosaylucas.jpeg"
+    },
+
+    {
+        nombre:"mas",
+        rareza:"Rara",
+        imagen:"masleche.jpeg"
+    },
+
+    {
+        nombre:"la nony",
+        rareza:"Épica",
+        imagen:"lanony.jpeg"
+    }
+
+];
+
+let coleccion = JSON.parse(localStorage.getItem("coleccion")) || [];
+
+function mostrar(id){
+
+    document.querySelectorAll(".seccion").forEach(sec =>{
+        sec.style.display = "none";
+    });
+
+    document.getElementById(id).style.display = "block";
+
+    if(id === "coleccion"){
+        mostrarColeccion();
+    }
+
+    if(id === "album"){
+        actualizarAlbum();
+    }
+}
+
+function abrirCarta(){
+
+    let ultima = localStorage.getItem("ultimaApertura");
+    let ahora = Date.now();
+
+    if(ultima && ahora - ultima < 60000){
+
+        alert("Tenés que esperar 1 minuto para abrir otra carta.");
+
+        return;
+    }
+
+    let carta = cartas[Math.floor(Math.random() * cartas.length)];
+
+    coleccion.push(carta);
+
+    localStorage.setItem("coleccion", JSON.stringify(coleccion));
+
+    localStorage.setItem("ultimaApertura", ahora);
+
+    document.getElementById("cartaMostrada").innerHTML = `
+        <div class="carta">
+
+            <img src="${carta.imagen}">
+
+            <p>${carta.nombre}</p>
+
+            <small>${carta.rareza}</small>
+
+        </div>
+    `;
+
+    iniciarTimer();
+}
+
+function mostrarColeccion(){
+
+    let lista = document.getElementById("listaCartas");
+
+    lista.innerHTML = "";
+
+    coleccion.forEach(carta =>{
+
+        lista.innerHTML += `
+            <div class="miniCarta">
+
+                <div>
+
+                    <img src="${carta.imagen}">
+
+                    <p>${carta.nombre}</p>
+
+                    <small>${carta.rareza}</small>
+
+                </div>
+
+            </div>
+        `;
+    });
+}
+
+function actualizarAlbum(){
+
+    document.getElementById("contadorAlbum").innerText = coleccion.length;
+}
+
+function iniciarTimer(){
+
+    let timer = document.getElementById("timer");
+
+    setInterval(()=>{
+
+        let ultima = localStorage.getItem("ultimaApertura");
+
+        if(!ultima) return;
+
+        let tiempo = 60000 - (Date.now() - ultima);
+
+        if(tiempo <= 0){
+
+            timer.innerHTML = "YA PODÉS ABRIR OTRA CARTA";
+
+            return;
+        }
+
+        let segundos = Math.floor(tiempo / 1000);
+
+        timer.innerHTML = "Próxima carta en: " + segundos + "s";
+
+    },1000);
+}
+
+iniciarTimer();
+
+</script>
+
+</body>
+</html>
